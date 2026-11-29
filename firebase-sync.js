@@ -1,4 +1,4 @@
-import { auth, db } from "./firebase-config.js?v=2026-11-09.1";
+import { auth, db } from "./firebase-config.js?v=2026-11-29.1";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import {
   ref, get, set, update, onValue, onDisconnect, serverTimestamp
@@ -132,6 +132,8 @@ function stateForRealtimeDatabase() {
     dungeonFog: state.dungeonFog.flat(),
     mapMode: state.mapMode,
     cryptEntrance: JSON.parse(JSON.stringify(state.cryptEntrance)),
+    bossRoomEntrance: JSON.parse(JSON.stringify(state.bossRoomEntrance || {x:11,y:8})),
+    lastPartyTravelOrigin: state.lastPartyTravelOrigin || "overworld",
     visionRadius: state.visionRadius,
     magicVisionEnabled: state.magicVisionEnabled,
     // Névoa ambiental: liga/desliga e intensidade para mestre e jogadores.
@@ -180,7 +182,7 @@ async function saveTokenPosition(token) {
   const clean = {
     uid: activeUser.uid,
     characterName: String(token.name || "").slice(0, 60),
-    map: token.map === "dungeon" ? "dungeon" : "overworld",
+    map: ["dungeon","bossroom"].includes(token.map) ? token.map : "overworld",
     x: Math.max(0, Math.min(49, token.x)),
     y: Math.max(0, Math.min(39, token.y)),
     updatedAt: serverTimestamp()
@@ -217,7 +219,7 @@ async function saveOtherHeroes(skipToken) {
     const uid = String(hero.id || "").startsWith("player-") ? String(hero.id).slice(7) : null;
     const doc = uid && playerDocs.get(uid);
     if (!doc || !Number.isInteger(hero.x) || !Number.isInteger(hero.y)) continue;
-    const map = hero.map === "dungeon" ? "dungeon" : "overworld";
+    const map = ["dungeon","bossroom"].includes(hero.map) ? hero.map : "overworld";
     if (doc.x === hero.x && doc.y === hero.y && doc.map === map) continue;
     await set(ref(db, `players/${uid}`), {
       uid, characterName: doc.characterName, map,
@@ -362,6 +364,10 @@ function cryptExitSpots(entrance, count) {
   return Array.from({length:count},(_,i) => available[i % available.length] ||
     {x:Math.max(0,x-1),y});
 }
+function bossRoomArrivalSpots(count) {
+  const offsets=[[0,0],[1,0],[0,1],[-1,0],[0,-1],[1,1],[-1,-1],[1,-1],[-1,1],[2,0],[0,2],[-2,0],[0,-2]];
+  return Array.from({length:count},(_,i)=>({x:24+offsets[i%offsets.length][0],y:19+offsets[i%offsets.length][1]}));
+}
 function partyArrivalSpots(count) {
   // Centros reais das sete salas; mesma ordem das posições do mapa.
   const rooms = [
@@ -379,16 +385,17 @@ let partyTravelInProgress = false;
 let pendingRequestedTravel = null;
 // Mestre é o único autorizado a atualizar os documentos de todos os jogadores.
 // A atualização multipath é atômica: o mapa e todos os heróis mudam juntos.
-async function performPartyTravel(mode) {
+async function performPartyTravel(mode, fromMode = null) {
   if (role !== "master" || !activeUser || partyTravelInProgress) return;
-  if (mode !== "dungeon" && mode !== "overworld") return;
+  if (!["dungeon","overworld","bossroom"].includes(mode)) return;
   partyTravelInProgress = true;
   try {
     const current = window.ValeCorvoApp?.getState?.();
     const group = [...playerDocs.entries()].sort(([a],[b]) => a.localeCompare(b));
     if (!group.length) return;
     const positions = mode === "dungeon" ? partyArrivalSpots(group.length) :
-      cryptExitSpots(current?.cryptEntrance, group.length);
+      mode === "bossroom" ? bossRoomArrivalSpots(group.length) :
+      cryptExitSpots((fromMode || current?.lastPartyTravelOrigin) === "bossroom" ? current?.bossRoomEntrance : current?.cryptEntrance, group.length);
     const updates = {};
     for (let i = 0; i < group.length; i++) {
       const [uid, doc] = group[i];
@@ -412,14 +419,15 @@ async function performPartyTravel(mode) {
 // Jogador anuncia a entrada por meio de seu documento (permissão própria).
 // O mestre conectado coordena o grupo ao receber a mudança.
 async function requestPartyTravel(mode) {
-  if (!activeUser || (mode !== "dungeon" && mode !== "overworld")) return;
+  if (!activeUser || !["dungeon","overworld","bossroom"].includes(mode)) return;
   if (role === "master") return tracked(() => performPartyTravel(mode));
   if (role !== "player") return;
   const state = window.ValeCorvoApp?.getState?.();
   const me = state?.tokens?.find(t => t.id === `player-${activeUser.uid}`);
   if (!me) return;
   const spot = mode === "dungeon" ? partyArrivalSpots(1)[0] :
-    cryptExitSpots(state.cryptEntrance, 1)[0];
+    mode === "bossroom" ? bossRoomArrivalSpots(1)[0] :
+    cryptExitSpots(state.lastPartyTravelOrigin === "bossroom" ? state.bossRoomEntrance : state.cryptEntrance, 1)[0];
   await tracked(() => set(ref(db, `players/${activeUser.uid}`), {
     uid:activeUser.uid, characterName:me.name, map:mode,
     x:spot.x, y:spot.y, updatedAt:serverTimestamp()
@@ -548,9 +556,9 @@ onAuthStateChanged(auth, async user => {
           if (!playerDocs.has(uid) || !previousMaps.has(uid)) continue;
           if (previousMaps.get(uid) === doc?.map) continue;
           const campaignMode = window.ValeCorvoApp?.getState?.().mapMode;
-          if ((doc.map === "dungeon" || doc.map === "overworld") &&
+          if (["dungeon","overworld","bossroom"].includes(doc.map) &&
               doc.map !== campaignMode) {
-            performPartyTravel(doc.map).catch(showSyncError);
+            performPartyTravel(doc.map, previousMaps.get(uid)).catch(showSyncError);
             break;
           }
         }
