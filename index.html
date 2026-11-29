@@ -6,12 +6,12 @@
     <meta name="theme-color" content="#090a0f">
     <!-- Versão única para todos os dispositivos. GitHub Pages e celulares podem
          guardar HTML/JS em cache; os módulos abaixo usam esta mesma revisão. -->
-    <meta name="vale-corvo-version" content="2026-11-16.1">
+    <meta name="vale-corvo-version" content="2026-11-29.1">
     <meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
     <script>
     (function () {
       'use strict';
-      const localVersion = "2026-11-16.1";
+      const localVersion = "2026-11-29.1";
       let notifiedVersion = '';
       function updateUrl(nextVersion) {
         const url = new URL(window.location.href);
@@ -178,7 +178,8 @@ body.firebase-player #player-view-controls{display:none!important}
 #treasure-panel{max-height:82vh;overflow:auto} .treasure-card{border:1px solid #51443b;background:rgba(20,20,25,.94);border-radius:.6rem;padding:.7rem;margin:.5rem 0}
 .treasure-marker{font: bold 12px Inter,sans-serif;text-align:center;}
 body.player-view #tool-delete-token, body.firebase-player #tool-delete-token, body.player-view #token-tray, body.player-view #sidebar, body.player-view #dungeon-quick-controls, body.player-view #fow-tools, body.player-view #btn-move-crypt, body.player-view #btn-grid, body.player-view #btn-mist, body.player-view #mist-density, body.player-view #btn-lore-toggle, body.player-view #treasure-panel, body.player-view #tool-token {display:none!important}
-body.player-view #btn-mode-overworld, body.player-view #btn-mode-dungeon {display:none!important}
+body.player-view #btn-mode-overworld, body.player-view #btn-mode-dungeon, body.player-view #btn-mode-bossroom {display:none!important}
+body.firebase-player #btn-mode-bossroom, body.firebase-player #btn-move-boss-room {display:none!important}
 /* A névoa ambiental é compartilhada; não ocultar na visão dos jogadores. */
 @media(max-width:800px){#treasure-panel{left:3vw!important;right:3vw!important;width:auto!important;max-width:none!important} #player-view-controls{max-width:48vw;}}
 </style>
@@ -287,6 +288,9 @@ body.player-view #btn-mode-overworld, body.player-view #btn-mode-dungeon {displa
             <button id="btn-move-crypt" onclick="toggleMoveCryptEntrance()" class="px-2.5 py-1.5 rounded bg-gothic-800 hover:bg-gothic-700 border border-gothic-600 text-xs flex items-center gap-1.5" title="Clique no mapa para reposicionar a entrada da cripta">
                 <i class="fa-solid fa-location-dot"></i> <span class="hidden sm:inline">Mover Cripta</span>
             </button>
+            <button id="btn-move-boss-room" onclick="toggleMoveBossRoomEntrance()" class="px-2.5 py-1.5 rounded bg-gothic-800 hover:bg-gothic-700 border border-red-700 text-xs flex items-center gap-1.5" title="Clique no mapa para posicionar o portal da Sala do Barão">
+                <i class="fa-solid fa-chess-rook text-red-400"></i> <span class="hidden sm:inline">Mover Portal do Barão</span>
+            </button>
             <button onclick="resetView()" class="px-3 py-1.5 rounded bg-gothic-800 hover:bg-gothic-700 border border-gothic-600 text-xs flex items-center gap-1.5" title="Centralizar Mapa">
                 <i class="fa-solid fa-house-chimney"></i> <span class="hidden sm:inline">Resetar</span>
             </button>
@@ -301,6 +305,9 @@ body.player-view #btn-mode-overworld, body.player-view #btn-mode-dungeon {displa
                 </button>
                 <button id="btn-mode-dungeon" onclick="beginPartyTransition('dungeon')" class="px-2.5 py-1 rounded text-xs font-gothic font-bold text-gray-400 hover:text-white transition">
                     <i class="fa-solid fa-dungeon"></i> <span class="hidden md:inline">Cripta</span>
+                </button>
+                <button id="btn-mode-bossroom" onclick="beginPartyTransition('bossroom')" class="px-2.5 py-1 rounded text-xs font-gothic font-bold text-gray-400 hover:text-white transition" title="Abrir sala do Barão Roderick">
+                    <i class="fa-solid fa-chess"></i> <span class="hidden md:inline">Sala do Barão</span>
                 </button>
             </div>
 
@@ -405,6 +412,10 @@ body.player-view #btn-mode-overworld, body.player-view #btn-mode-dungeon {displa
                     <div role="button" tabindex="0" draggable="true" ondragstart="selectTokenType(event, 'hero', 'Bardo', '#ec4899')" onclick="spawnTokenAtCenter('hero', 'Bardo', '#ec4899')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" class="w-10 h-10 rounded-full bg-pink-950 border-2 border-pink-400 flex items-center justify-center cursor-pointer hover:scale-105 transition shadow" title="Herói: Bardo" aria-label="Adicionar token Bardo">
                         <i class="fa-solid fa-music text-pink-200 text-sm"></i>
                     </div>
+                    <div role="button" tabindex="0" draggable="true" ondragstart="selectTokenType(event, 'enemy', 'Rainha', '#f8fafc', '♛')" onclick="spawnTokenAtCenter('enemy', 'Rainha', '#f8fafc', '♛')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" class="w-10 h-10 rounded-full bg-slate-100 border-2 border-slate-500 flex items-center justify-center cursor-pointer hover:scale-105 transition shadow" title="Token de xadrez: Rainha"><i class="fa-solid fa-chess-queen text-slate-800 text-lg"></i></div>
+                    <div role="button" tabindex="0" draggable="true" ondragstart="selectTokenType(event, 'enemy', 'Peão', '#e5e7eb', '♟')" onclick="spawnTokenAtCenter('enemy', 'Peão', '#e5e7eb', '♟')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" class="w-10 h-10 rounded-full bg-slate-100 border-2 border-slate-500 flex items-center justify-center cursor-pointer hover:scale-105 transition shadow" title="Token de xadrez: Peão"><i class="fa-solid fa-chess-pawn text-slate-800 text-lg"></i></div>
+                    <div role="button" tabindex="0" draggable="true" ondragstart="selectTokenType(event, 'enemy', 'Cavalo', '#e5e7eb', '♞')" onclick="spawnTokenAtCenter('enemy', 'Cavalo', '#e5e7eb', '♞')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" class="w-10 h-10 rounded-full bg-slate-100 border-2 border-slate-500 flex items-center justify-center cursor-pointer hover:scale-105 transition shadow" title="Token de xadrez: Cavalo"><i class="fa-solid fa-chess-knight text-slate-800 text-lg"></i></div>
+                    <div role="button" tabindex="0" draggable="true" ondragstart="selectTokenType(event, 'enemy', 'Torre', '#e5e7eb', '♜')" onclick="spawnTokenAtCenter('enemy', 'Torre', '#e5e7eb', '♜')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" class="w-10 h-10 rounded-full bg-slate-100 border-2 border-slate-500 flex items-center justify-center cursor-pointer hover:scale-105 transition shadow" title="Token de xadrez: Torre"><i class="fa-solid fa-chess-rook text-slate-800 text-lg"></i></div>
                     <div draggable="true" ondragstart="selectTokenType(event, 'boss', 'Barão Roderick', '#b91c1c')" onclick="spawnTokenAtCenter('boss', 'Barão Roderick', '#b91c1c')" class="w-10 h-10 rounded-full bg-blood-900 border-2 border-corvo-gold flex items-center justify-center cursor-pointer hover:scale-105 transition shadow" title="Chefe: Barão Roderick">
                         <i class="fa-solid fa-crown text-corvo-gold text-sm"></i>
                     </div>
@@ -716,8 +727,11 @@ body.player-view #btn-mode-overworld, body.player-view #btn-mode-dungeon {displa
         // 1 = Revealed / Visible
         let dungeonFog = [];
         let brushRadius = 3;
-        let cryptEntrance = { x: 8, y: 8 }; // Posição padrão antiga; Firebase preserva a posição definida pelo mestre.
+        let cryptEntrance = { x: 8, y: 8 }; // Entrada da cripta, independente da sala final.
         let movingCryptEntrance = false;
+        let bossRoomEntrance = { x: 11, y: 8 }; // Portal próximo ao Castelo Roderick, ajustável pelo mestre.
+        let movingBossRoomEntrance = false;
+        let lastPartyTravelOrigin = 'overworld';
         let visionRadius = 4;
         let magicVisionEnabled = false;
 
@@ -785,25 +799,23 @@ body.player-view #btn-mode-overworld, body.player-view #btn-mode-dungeon {displa
 
         // Switch Map Mode
         function switchMapMode(mode) {
+            if (!['overworld','dungeon','bossroom'].includes(mode)) mode = 'overworld';
             currentMapMode = mode;
-            
             const btnOverworld = document.getElementById('btn-mode-overworld');
             const btnDungeon = document.getElementById('btn-mode-dungeon');
+            const btnBossRoom = document.getElementById('btn-mode-bossroom');
             const fowTools = document.getElementById('fow-tools');
             const dungeonQuick = document.getElementById('dungeon-quick-controls');
-
-            if (mode === 'overworld') {
-                btnOverworld.className = "px-2.5 py-1 rounded text-xs font-gothic font-bold bg-blood-900 text-corvo-gold border border-corvo-gold shadow";
-                btnDungeon.className = "px-2.5 py-1 rounded text-xs font-gothic font-bold text-gray-400 hover:text-white transition";
-                fowTools.classList.add('hidden');
-                dungeonQuick.classList.add('hidden');
-                if (currentTool === 'reveal' || currentTool === 'hide') setTool('pan');
-            } else {
-                btnDungeon.className = "px-2.5 py-1 rounded text-xs font-gothic font-bold bg-blood-900 text-corvo-gold border border-corvo-gold shadow";
-                btnOverworld.className = "px-2.5 py-1 rounded text-xs font-gothic font-bold text-gray-400 hover:text-white transition";
-                fowTools.classList.remove('hidden');
-                dungeonQuick.classList.remove('hidden');
-            }
+            [btnOverworld,btnDungeon,btnBossRoom].forEach(btn => {
+                if (!btn) return;
+                btn.className = mode === btn.id.replace('btn-mode-','')
+                    ? 'px-2.5 py-1 rounded text-xs font-gothic font-bold bg-blood-900 text-corvo-gold border border-corvo-gold shadow'
+                    : 'px-2.5 py-1 rounded text-xs font-gothic font-bold text-gray-400 hover:text-white transition';
+            });
+            const inCrypt = mode === 'dungeon';
+            fowTools.classList.toggle('hidden', !inCrypt);
+            dungeonQuick.classList.toggle('hidden', !inCrypt);
+            if (!inCrypt && (currentTool === 'reveal' || currentTool === 'hide')) setTool('pan');
             drawMap();
             window.ValeCorvoSync?.queueSessionSave();
         }
@@ -909,6 +921,14 @@ body.player-view #btn-mode-overworld, body.player-view #btn-mode-dungeon {displa
             drawMap();
         }
 
+        function toggleMoveBossRoomEntrance() {
+            if (window.firebaseRole === 'player') return;
+            movingBossRoomEntrance = !movingBossRoomEntrance;
+            const btn=document.getElementById('btn-move-boss-room');
+            if(btn){btn.classList.toggle('bg-blood-900',movingBossRoomEntrance);btn.classList.toggle('text-corvo-gold',movingBossRoomEntrance);
+                btn.innerHTML=movingBossRoomEntrance?'<i class="fa-solid fa-location-crosshairs"></i> Clique no local':'<i class="fa-solid fa-chess-rook text-red-400"></i> <span class="hidden sm:inline">Mover Portal do Barão</span>';}
+            container.style.cursor=movingBossRoomEntrance?'crosshair': (currentTool==='pan'?'grab':'crosshair');
+        }
         function toggleMoveCryptEntrance() {
             movingCryptEntrance = !movingCryptEntrance;
             const btn = document.getElementById('btn-move-crypt');
@@ -1202,6 +1222,8 @@ body.player-view #btn-mode-overworld, body.player-view #btn-mode-dungeon {displa
 
             if (currentMapMode === 'overworld') {
                 drawOverworldTerrain();
+            } else if (currentMapMode === 'bossroom') {
+                drawChessBossRoom();
             } else {
                 drawDungeonTerrain();
             }
@@ -1272,11 +1294,11 @@ body.player-view #btn-mode-overworld, body.player-view #btn-mode-dungeon {displa
                 ctx.strokeStyle = '#ffffff';
                 ctx.stroke();
 
-                ctx.fillStyle = '#ffffff';
-                ctx.font = 'bold 10px Inter, sans-serif';
+                ctx.fillStyle = token.glyph ? '#111827' : '#ffffff';
+                ctx.font = token.glyph ? 'bold 25px Georgia,serif' : 'bold 10px Inter, sans-serif';
                 ctx.textAlign = 'center';
                 ctx.textBaseline = 'middle';
-                ctx.fillText(token.name.substring(0, 3).toUpperCase(), tx, ty);
+                ctx.fillText(token.glyph || token.name.substring(0, 3).toUpperCase(), tx, ty);
 
                 // Os nomes ficam em elementos HTML independentes do zoom do canvas.
                 // Isso evita etiquetas minúsculas em telas de celular.
@@ -1416,6 +1438,13 @@ body.player-view #btn-mode-overworld, body.player-view #btn-mode-dungeon {displa
             ctx.fillStyle = '#ffffff';
             ctx.font = 'bold 10px Inter, sans-serif';
             ctx.fillText("ENTRADA DA CRIPTA", ePx, ePy - 12);
+
+            // Portal para a Sala do Barão, próximo ao castelo, configurável pelo mestre.
+            const bPx = bossRoomEntrance.x * tileSize + tileSize / 2;
+            const bPy = bossRoomEntrance.y * tileSize + tileSize / 2;
+            ctx.beginPath();ctx.arc(bPx,bPy,tileSize*0.48,0,Math.PI*2);ctx.fillStyle='rgba(153,27,27,.5)';ctx.fill();ctx.strokeStyle='#f87171';ctx.lineWidth=3;ctx.stroke();
+            ctx.beginPath();ctx.arc(bPx,bPy,tileSize*0.32,0,Math.PI*2);ctx.strokeStyle='#fee2e2';ctx.lineWidth=1.5;ctx.stroke();
+            ctx.fillStyle='#fee2e2';ctx.font='bold 10px Inter,sans-serif';ctx.textAlign='center';ctx.fillText("PORTAL DO BARÃO",bPx,bPy-14);
         }
 
         // Dungeon Renderer
@@ -1475,6 +1504,27 @@ body.player-view #btn-mode-overworld, body.player-view #btn-mode-dungeon {displa
                 if (!isDungeonFloor(x, y)) return false;
             }
             return true;
+        }
+
+        // Sala do Barão: tabuleiro de xadrez 8x8 em vista superior.
+        function drawChessBossRoom() {
+            const left=5, square=5, boardSize=40;
+            for(let x=0;x<GRID_COLS;x++)for(let y=0;y<GRID_ROWS;y++){ctx.fillStyle='#24252a';ctx.fillRect(x*tileSize,y*tileSize,tileSize,tileSize);}
+            for(let col=0;col<8;col++)for(let row=0;row<8;row++){
+                const px=(left+col*square)*tileSize,py=row*square*tileSize;
+                ctx.fillStyle=(col+row)%2===0?'#f2eee4':'#17191d';ctx.fillRect(px,py,square*tileSize,square*tileSize);
+                ctx.strokeStyle='rgba(212,175,55,.24)';ctx.lineWidth=1;ctx.strokeRect(px,py,square*tileSize,square*tileSize);
+                if(row===0){ctx.fillStyle='#d4af37';ctx.font='bold 14px Cinzel,serif';ctx.textAlign='center';ctx.fillText(String.fromCharCode(65+col),px+square*tileSize/2,py+14);}
+                if(col===0){ctx.fillStyle='#d4af37';ctx.font='bold 14px Cinzel,serif';ctx.textAlign='center';ctx.fillText(String(8-row),px+14,py+square*tileSize/2);}
+            }
+            const bx=left*tileSize,by=0;
+            ctx.strokeStyle='#d4af37';ctx.lineWidth=8;ctx.strokeRect(bx,by,boardSize*tileSize,boardSize*tileSize);
+            ctx.strokeStyle='#6b4f18';ctx.lineWidth=2;ctx.strokeRect(bx+5,by+5,boardSize*tileSize-10,boardSize*tileSize-10);
+            ctx.fillStyle='#fca5a5';ctx.font='bold 18px Cinzel,serif';ctx.textAlign='center';ctx.fillText('SALÃO DO BARÃO RODERICK',GRID_COLS*tileSize/2,boardSize*tileSize-18);
+            const exitX=25*tileSize+tileSize/2,exitY=37*tileSize+tileSize/2;
+            ctx.beginPath();ctx.arc(exitX,exitY,tileSize*1.35,0,Math.PI*2);ctx.fillStyle='rgba(185,28,28,.65)';ctx.fill();
+            ctx.beginPath();ctx.arc(exitX,exitY,tileSize*1.15,0,Math.PI*2);ctx.strokeStyle='#ef4444';ctx.lineWidth=3;ctx.stroke();
+            ctx.fillStyle='#fff1f2';ctx.font='bold 11px Inter,sans-serif';ctx.fillText('SAÍDA',exitX,exitY+4);
         }
 
         function drawDungeonTerrain() {
@@ -1637,15 +1687,28 @@ body.player-view #btn-mode-overworld, body.player-view #btn-mode-dungeon {displa
         function onCryptEntranceTile(x,y) {
             return x === cryptEntrance.x && y === cryptEntrance.y;
         }
+        function onBossRoomEntranceTile(x,y) {
+            return x === bossRoomEntrance.x && y === bossRoomEntrance.y;
+        }
+        function bossRoomArrivalPositions(count) {
+            const offsets = [[0,0],[1,0],[0,1],[-1,0],[0,-1],[1,1],[-1,-1],[1,-1],[-1,1],[2,0],[0,2],[-2,0],[0,-2]];
+            return Array.from({length:count},(_,i)=>({x:24+offsets[i%offsets.length][0],y:19+offsets[i%offsets.length][1]}));
+        }
         function beginPartyTransition(mode) {
             if (window.firebaseRole !== 'player' && window.firebaseRole !== 'master') return;
+            if (!['overworld','dungeon','bossroom'].includes(mode)) return;
+            const origin = currentMapMode;
+            lastPartyTravelOrigin = origin;
+            const heroes = tokens.filter(t => t.type === 'hero');
             if (mode === 'dungeon') placeHeroesInRandomCryptRoom();
-            else {
-                tokens.filter(t => t.type === 'hero').forEach((t, i) => {
-                    const pos = cryptExitPosition(cryptEntrance, i);
-                    t.x = pos.x;
-                    t.y = pos.y;
-                    t.map = 'overworld';
+            else if (mode === 'bossroom') {
+                const positions = bossRoomArrivalPositions(heroes.length);
+                heroes.forEach((t,i) => { t.x=positions[i].x; t.y=positions[i].y; t.map='bossroom'; });
+            } else {
+                const entrance = origin === 'bossroom' ? bossRoomEntrance : cryptEntrance;
+                heroes.forEach((t, i) => {
+                    const pos = cryptExitPosition(entrance, i);
+                    t.x = pos.x; t.y = pos.y; t.map = 'overworld';
                 });
             }
             switchMapMode(mode);
@@ -1694,6 +1757,13 @@ body.player-view #btn-mode-overworld, body.player-view #btn-mode-dungeon {displa
                 draggedTokenId = null;
                 deleteTokenAt(gridX, gridY, mouseX, mouseY, isTouch);
                 return;
+            }
+
+            if (movingBossRoomEntrance && currentMapMode === 'overworld' && gridX >= 0 && gridX < GRID_COLS && gridY >= 0 && gridY < GRID_ROWS) {
+                bossRoomEntrance = {x:gridX,y:gridY}; movingBossRoomEntrance=false;
+                const bbtn=document.getElementById('btn-move-boss-room');
+                if(bbtn){bbtn.classList.remove('bg-blood-900','text-corvo-gold');bbtn.innerHTML='<i class="fa-solid fa-chess-rook text-red-400"></i> <span class="hidden sm:inline">Mover Portal do Barão</span>';}
+                drawMap(); window.ValeCorvoSync?.queueSessionSave(); return;
             }
 
             if (movingCryptEntrance && currentMapMode === 'overworld' && gridX >= 0 && gridX < GRID_COLS && gridY >= 0 && gridY < GRID_ROWS) {
@@ -1776,15 +1846,20 @@ body.player-view #btn-mode-overworld, body.player-view #btn-mode-dungeon {displa
 
                         // Um herói atravessando a entrada/saída leva o grupo.
                         if (token.type === 'hero' && currentMapMode === 'overworld' &&
-                            onCryptEntranceTile(gridX, gridY) &&
-                            !onCryptEntranceTile(previousX, previousY)) {
-                            beginPartyTransition('dungeon');
-                            return;
+                            onBossRoomEntranceTile(gridX, gridY) && !onBossRoomEntranceTile(previousX, previousY)) {
+                            beginPartyTransition('bossroom'); return;
+                        }
+                        if (token.type === 'hero' && currentMapMode === 'overworld' &&
+                            onCryptEntranceTile(gridX, gridY) && !onCryptEntranceTile(previousX, previousY)) {
+                            beginPartyTransition('dungeon'); return;
                         }
                         if (token.type === 'hero' && currentMapMode === 'dungeon' &&
                             gridX >= 24 && gridX <= 26 && gridY >= 36 && gridY <= 38) {
-                            beginPartyTransition('overworld');
-                            return;
+                            beginPartyTransition('overworld'); return;
+                        }
+                        if (token.type === 'hero' && currentMapMode === 'bossroom' &&
+                            gridX >= 23 && gridX <= 27 && gridY >= 35 && gridY <= 39) {
+                            beginPartyTransition('overworld'); return;
                         }
 
                         drawMap();
@@ -1909,7 +1984,7 @@ body.player-view #btn-mode-overworld, body.player-view #btn-mode-dungeon {displa
             }
             return {x:21, y:20};
         }
-        function spawnTokenAtCenter(type, name, color) {
+        function spawnTokenAtCenter(type, name, color, glyph = null) {
             const centerX = Math.floor(GRID_COLS / 2);
             const centerY = Math.floor(GRID_ROWS / 2);
             if (window.firebaseRole === 'player') return;
@@ -1919,7 +1994,7 @@ body.player-view #btn-mode-overworld, body.player-view #btn-mode-dungeon {displa
             );
             const newToken = {
                 id: uniqueMapTokenId(),
-                type, name, color,
+                type, name, color, glyph,
                 x: pos.x, y: pos.y,
                 map: currentMapMode,
                 visible: type === 'hero'
@@ -1930,8 +2005,8 @@ body.player-view #btn-mode-overworld, body.player-view #btn-mode-dungeon {displa
             window.ValeCorvoSync?.queueSessionSave();
         }
 
-        function selectTokenType(e, type, name, color) {
-            e.dataTransfer.setData('text/plain', JSON.stringify({ type, name, color }));
+        function selectTokenType(e, type, name, color, glyph = null) {
+            e.dataTransfer.setData('text/plain', JSON.stringify({ type, name, color, glyph }));
         }
 
         container.addEventListener('dragover', (e) => e.preventDefault());
@@ -1939,7 +2014,7 @@ body.player-view #btn-mode-overworld, body.player-view #btn-mode-dungeon {displa
             e.preventDefault();
             const dataStr = e.dataTransfer.getData('text/plain');
             if (!dataStr) return;
-            const { type, name, color } = JSON.parse(dataStr);
+            const { type, name, color, glyph = null } = JSON.parse(dataStr);
 
             const rect = canvas.getBoundingClientRect();
             const mouseX = (e.clientX - rect.left - offsetX) / scale;
@@ -1952,7 +2027,7 @@ body.player-view #btn-mode-overworld, body.player-view #btn-mode-dungeon {displa
                 const pos = validTokenSpawn(gridX, gridY);
                 tokens.push({
                     id: uniqueMapTokenId(),
-                    type, name, color,
+                    type, name, color, glyph,
                     x: pos.x, y: pos.y,
                     map: currentMapMode,
                     visible: type === 'hero'
@@ -2176,6 +2251,8 @@ body.player-view #btn-mode-overworld, body.player-view #btn-mode-dungeon {displa
                     dungeonFog: dungeonFog.map(col => [...col]),
                     mapMode: currentMapMode,
                     cryptEntrance: {...cryptEntrance},
+                    bossRoomEntrance: {...bossRoomEntrance},
+                    lastPartyTravelOrigin,
                     visionRadius,
                     magicVisionEnabled,
                     mistEnabled: showMistEffect,
@@ -2193,13 +2270,14 @@ body.player-view #btn-mode-overworld, body.player-view #btn-mode-dungeon {displa
                     tokens = [...sharedTokens, ...currentHeroes];
                 }
                 if (Array.isArray(state.dungeonFog) && state.dungeonFog.length === GRID_COLS) dungeonFog = state.dungeonFog.map(col => [...col]);
-                if ((state.mapMode === 'overworld' || state.mapMode === 'dungeon') &&
+                if (['overworld','dungeon','bossroom'].includes(state.mapMode) &&
                     state.mapMode !== currentMapMode) switchMapMode(state.mapMode);
                 // A cripta permanece exatamente na posição salva pelo mestre.
                 if (state.cryptEntrance && Number.isInteger(state.cryptEntrance.x) &&
-                    Number.isInteger(state.cryptEntrance.y)) {
-                    cryptEntrance = {...state.cryptEntrance};
-                }
+                    Number.isInteger(state.cryptEntrance.y)) cryptEntrance = {...state.cryptEntrance};
+                if (state.bossRoomEntrance && Number.isInteger(state.bossRoomEntrance.x) &&
+                    Number.isInteger(state.bossRoomEntrance.y)) bossRoomEntrance = {...state.bossRoomEntrance};
+                if (typeof state.lastPartyTravelOrigin === 'string') lastPartyTravelOrigin = state.lastPartyTravelOrigin;
                 if (Number.isInteger(state.visionRadius)) visionRadius = Math.max(2, Math.min(12, state.visionRadius));
                 if (typeof state.magicVisionEnabled === 'boolean') magicVisionEnabled = state.magicVisionEnabled;
                 // A névoa ambiental usa sessions/mist, independente das demais alterações
@@ -2229,7 +2307,7 @@ body.player-view #btn-mode-overworld, body.player-view #btn-mode-dungeon {displa
                     token.x = Math.max(0, Math.min(GRID_COLS - 1, p.x));
                     token.y = Math.max(0, Math.min(GRID_ROWS - 1, p.y));
                 }
-                token.map = p.map === 'dungeon' ? 'dungeon' : 'overworld';
+                token.map = ['dungeon','bossroom'].includes(p.map) ? p.map : 'overworld';
                 // Posições antigas gravadas dentro da rocha são exibidas num
                 // ponto seguro, até que o próximo movimento salve a correção.
                 if (token.map === 'dungeon' && !isDungeonFloor(token.x, token.y)) {
@@ -2297,8 +2375,8 @@ body.player-view #btn-mode-overworld, body.player-view #btn-mode-dungeon {displa
         };
     </script>
 
-    <script type="module" src="./firebase-auth.js?v=2026-11-16.1"></script>
-    <script type="module" src="./firebase-sync.js?v=2026-11-16.1"></script>
+    <script type="module" src="./firebase-auth.js?v=2026-11-29.1"></script>
+    <script type="module" src="./firebase-sync.js?v=2026-11-29.1"></script>
 
 </body>
 </html>
