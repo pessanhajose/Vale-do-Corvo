@@ -182,7 +182,7 @@ async function saveTokenPosition(token) {
   const clean = {
     uid: activeUser.uid,
     characterName: String(token.name || "").slice(0, 60),
-    map: ["dungeon","bossroom"].includes(token.map) ? token.map : "overworld",
+    map: token.map === "bossroom" || token.map === "dungeon" ? "dungeon" : "overworld",
     x: Math.max(0, Math.min(49, token.x)),
     y: Math.max(0, Math.min(39, token.y)),
     updatedAt: serverTimestamp()
@@ -219,7 +219,7 @@ async function saveOtherHeroes(skipToken) {
     const uid = String(hero.id || "").startsWith("player-") ? String(hero.id).slice(7) : null;
     const doc = uid && playerDocs.get(uid);
     if (!doc || !Number.isInteger(hero.x) || !Number.isInteger(hero.y)) continue;
-    const map = ["dungeon","bossroom"].includes(hero.map) ? hero.map : "overworld";
+    const map = hero.map === "bossroom" || hero.map === "dungeon" ? "dungeon" : "overworld";
     if (doc.x === hero.x && doc.y === hero.y && doc.map === map) continue;
     await set(ref(db, `players/${uid}`), {
       uid, characterName: doc.characterName, map,
@@ -395,13 +395,13 @@ async function performPartyTravel(mode, fromMode = null) {
     if (!group.length) return;
     const positions = mode === "dungeon" ? partyArrivalSpots(group.length) :
       mode === "bossroom" ? bossRoomArrivalSpots(group.length) :
-      cryptExitSpots((fromMode || current?.lastPartyTravelOrigin) === "bossroom" ? current?.bossRoomEntrance : current?.cryptEntrance, group.length);
+      cryptExitSpots((fromMode === "bossroom" || current?.mapMode === "bossroom" || current?.lastPartyTravelOrigin === "bossroom") ? current?.bossRoomEntrance : current?.cryptEntrance, group.length);
     const updates = {};
     for (let i = 0; i < group.length; i++) {
       const [uid, doc] = group[i];
       const spot = positions[i];
       updates[`players/${uid}`] = {
-        uid, characterName: doc.characterName, map: mode, x:spot.x, y:spot.y,
+        uid, characterName: doc.characterName, map: mode === "bossroom" ? "dungeon" : mode, x:spot.x, y:spot.y,
         updatedAt: serverTimestamp()
       };
     }
@@ -427,9 +427,10 @@ async function requestPartyTravel(mode) {
   if (!me) return;
   const spot = mode === "dungeon" ? partyArrivalSpots(1)[0] :
     mode === "bossroom" ? bossRoomArrivalSpots(1)[0] :
-    cryptExitSpots(state.lastPartyTravelOrigin === "bossroom" ? state.bossRoomEntrance : state.cryptEntrance, 1)[0];
+    cryptExitSpots(state.mapMode === "bossroom" || state.lastPartyTravelOrigin === "bossroom" ? state.bossRoomEntrance : state.cryptEntrance, 1)[0];
+  const playerMap = mode === "bossroom" ? "dungeon" : mode;
   await tracked(() => set(ref(db, `players/${activeUser.uid}`), {
-    uid:activeUser.uid, characterName:me.name, map:mode,
+    uid:activeUser.uid, characterName:me.name, map:playerMap,
     x:spot.x, y:spot.y, updatedAt:serverTimestamp()
   }));
 }
@@ -556,9 +557,11 @@ onAuthStateChanged(auth, async user => {
           if (!playerDocs.has(uid) || !previousMaps.has(uid)) continue;
           if (previousMaps.get(uid) === doc?.map) continue;
           const campaignMode = window.ValeCorvoApp?.getState?.().mapMode;
-          if (["dungeon","overworld","bossroom"].includes(doc.map) &&
-              doc.map !== campaignMode) {
-            performPartyTravel(doc.map, previousMaps.get(uid)).catch(showSyncError);
+          const profileScene = campaignMode === "bossroom" ? "dungeon" : campaignMode;
+          const isBossPortalRequest = doc.map === "dungeon" && campaignMode === "overworld" &&
+            doc.x >= 22 && doc.x <= 26 && doc.y >= 17 && doc.y <= 21;
+          if (["dungeon","overworld"].includes(doc.map) && doc.map !== profileScene) {
+            performPartyTravel(isBossPortalRequest ? "bossroom" : doc.map, previousMaps.get(uid)).catch(showSyncError);
             break;
           }
         }
