@@ -801,6 +801,12 @@ body.firebase-player #btn-mode-bossroom, body.firebase-player #btn-move-boss-roo
         function switchMapMode(mode) {
             if (!['overworld','dungeon','bossroom'].includes(mode)) mode = 'overworld';
             currentMapMode = mode;
+            // No Realtime Database, a cena bossroom usa map=dungeon no perfil do jogador.
+            tokens.filter(t => t.type === 'hero').forEach(t => {
+                if (mode === 'bossroom' && t.map === 'dungeon') t.map = 'bossroom';
+                else if (mode === 'dungeon' && t.map === 'bossroom') t.map = 'dungeon';
+                else if (mode === 'overworld' && (t.map === 'bossroom' || t.map === 'dungeon')) t.map = 'overworld';
+            });
             const btnOverworld = document.getElementById('btn-mode-overworld');
             const btnDungeon = document.getElementById('btn-mode-dungeon');
             const btnBossRoom = document.getElementById('btn-mode-bossroom');
@@ -2316,7 +2322,7 @@ body.firebase-player #btn-mode-bossroom, body.firebase-player #btn-move-boss-roo
                     token.x = Math.max(0, Math.min(GRID_COLS - 1, p.x));
                     token.y = Math.max(0, Math.min(GRID_ROWS - 1, p.y));
                 }
-                token.map = ['dungeon','bossroom'].includes(p.map) ? p.map : 'overworld';
+                token.map = currentMapMode === 'bossroom' && p.map === 'dungeon' ? 'bossroom' : (p.map === 'bossroom' ? 'bossroom' : (p.map === 'dungeon' ? 'dungeon' : 'overworld'));
                 // Posições antigas gravadas dentro da rocha são exibidas num
                 // ponto seguro, até que o próximo movimento salve a correção.
                 if (token.map === 'dungeon' && !isDungeonFloor(token.x, token.y)) {
