@@ -6,12 +6,12 @@
     <meta name="theme-color" content="#090a0f">
     <!-- Versão única para todos os dispositivos. GitHub Pages e celulares podem
          guardar HTML/JS em cache; os módulos abaixo usam esta mesma revisão. -->
-    <meta name="vale-corvo-version" content="2026-11-29.1">
+    <meta name="vale-corvo-version" content="2026-11-29.2">
     <meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
     <script>
     (function () {
       'use strict';
-      const localVersion = "2026-11-29.1";
+      const localVersion = "2026-11-29.2";
       let notifiedVersion = '';
       function updateUrl(nextVersion) {
         const url = new URL(window.location.href);
@@ -416,6 +416,7 @@ body.firebase-player #btn-mode-bossroom, body.firebase-player #btn-move-boss-roo
                     <div role="button" tabindex="0" draggable="true" ondragstart="selectTokenType(event, 'enemy', 'Peão', '#e5e7eb', '♟')" onclick="spawnTokenAtCenter('enemy', 'Peão', '#e5e7eb', '♟')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" class="w-10 h-10 rounded-full bg-slate-100 border-2 border-slate-500 flex items-center justify-center cursor-pointer hover:scale-105 transition shadow" title="Token de xadrez: Peão"><i class="fa-solid fa-chess-pawn text-slate-800 text-lg"></i></div>
                     <div role="button" tabindex="0" draggable="true" ondragstart="selectTokenType(event, 'enemy', 'Cavalo', '#e5e7eb', '♞')" onclick="spawnTokenAtCenter('enemy', 'Cavalo', '#e5e7eb', '♞')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" class="w-10 h-10 rounded-full bg-slate-100 border-2 border-slate-500 flex items-center justify-center cursor-pointer hover:scale-105 transition shadow" title="Token de xadrez: Cavalo"><i class="fa-solid fa-chess-knight text-slate-800 text-lg"></i></div>
                     <div role="button" tabindex="0" draggable="true" ondragstart="selectTokenType(event, 'enemy', 'Torre', '#e5e7eb', '♜')" onclick="spawnTokenAtCenter('enemy', 'Torre', '#e5e7eb', '♜')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" class="w-10 h-10 rounded-full bg-slate-100 border-2 border-slate-500 flex items-center justify-center cursor-pointer hover:scale-105 transition shadow" title="Token de xadrez: Torre"><i class="fa-solid fa-chess-rook text-slate-800 text-lg"></i></div>
+                    <div role="button" tabindex="0" draggable="true" ondragstart="selectTokenType(event, 'enemy', 'Rei', '#f8fafc', '♚')" onclick="spawnTokenAtCenter('enemy', 'Rei', '#f8fafc', '♚')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" class="w-10 h-10 rounded-full bg-slate-100 border-2 border-slate-500 flex items-center justify-center cursor-pointer hover:scale-105 transition shadow" title="Token de xadrez: Rei"><i class="fa-solid fa-chess-king text-slate-800 text-lg"></i></div>
                     <div draggable="true" ondragstart="selectTokenType(event, 'boss', 'Barão Roderick', '#b91c1c')" onclick="spawnTokenAtCenter('boss', 'Barão Roderick', '#b91c1c')" class="w-10 h-10 rounded-full bg-blood-900 border-2 border-corvo-gold flex items-center justify-center cursor-pointer hover:scale-105 transition shadow" title="Chefe: Barão Roderick">
                         <i class="fa-solid fa-crown text-corvo-gold text-sm"></i>
                     </div>
@@ -1252,7 +1253,8 @@ body.firebase-player #btn-mode-bossroom, body.firebase-player #btn-move-boss-roo
                 
                 const tx = token.x * tileSize + tileSize / 2;
                 const ty = token.y * tileSize + tileSize / 2;
-                const radius = tileSize * 0.38;
+                const tokenScale = currentMapMode === 'bossroom' ? 1.8 : 1;
+                const radius = tileSize * 0.38 * tokenScale;
 
                 if (hiddenByMaster) {
                     // O mestre enxerga um marcador fantasma, mas o jogador não
@@ -1264,12 +1266,12 @@ body.firebase-player #btn-mode-bossroom, body.firebase-player #btn-move-boss-roo
                     ctx.fillStyle = '#1f2937';
                     ctx.fill();
                     ctx.strokeStyle = '#fbbf24';
-                    ctx.lineWidth = 2;
-                    ctx.setLineDash([4, 3]);
+                    ctx.lineWidth = 2 * tokenScale;
+                    ctx.setLineDash([4 * tokenScale, 3 * tokenScale]);
                     ctx.stroke();
                     ctx.setLineDash([]);
                     ctx.fillStyle = '#fef3c7';
-                    ctx.font = 'bold 12px Inter, sans-serif';
+                    ctx.font = `bold ${Math.round(12 * tokenScale)}px Inter, sans-serif`;
                     ctx.textAlign = 'center';
                     ctx.textBaseline = 'middle';
                     ctx.fillText('?', tx, ty);
@@ -1297,12 +1299,12 @@ body.firebase-player #btn-mode-bossroom, body.firebase-player #btn-move-boss-roo
                 ctx.arc(tx, ty, radius, 0, Math.PI * 2);
                 ctx.fillStyle = token.color;
                 ctx.fill();
-                ctx.lineWidth = 2;
+                ctx.lineWidth = 2 * tokenScale;
                 ctx.strokeStyle = '#ffffff';
                 ctx.stroke();
 
                 ctx.fillStyle = token.glyph ? '#111827' : '#ffffff';
-                ctx.font = token.glyph ? 'bold 25px Georgia,serif' : 'bold 10px Inter, sans-serif';
+                ctx.font = `bold ${Math.round((token.glyph ? 25 : 10) * tokenScale)}px ${token.glyph ? 'Georgia,serif' : 'Inter,sans-serif'}`;
                 ctx.textAlign = 'center';
                 ctx.textBaseline = 'middle';
                 ctx.fillText(token.glyph || token.name.substring(0, 3).toUpperCase(), tx, ty);
@@ -2390,8 +2392,8 @@ body.firebase-player #btn-mode-bossroom, body.firebase-player #btn-move-boss-roo
         };
     </script>
 
-    <script type="module" src="./firebase-auth.js?v=2026-11-29.1"></script>
-    <script type="module" src="./firebase-sync.js?v=2026-11-29.1"></script>
+    <script type="module" src="./firebase-auth.js?v=2026-11-29.2"></script>
+    <script type="module" src="./firebase-sync.js?v=2026-11-29.2"></script>
 
 </body>
 </html>
