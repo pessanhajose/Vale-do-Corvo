@@ -1,5 +1,5 @@
 {
-  "version": "2026-11-16.1",
-  "updated": "2026-11-16",
-  "message": "Adicionado token de Bardo; banco de dados preservado"
+  "version": "2026-11-29.1",
+  "updated": "2026-11-29",
+  "message": "Sala do Barão com tabuleiro xadrez, portal configurável e tokens de Rainha, Peão, Cavalo e Torre"
 }
