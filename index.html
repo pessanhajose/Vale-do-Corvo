@@ -6,12 +6,12 @@
     <meta name="theme-color" content="#090a0f">
     <!-- Versão única para todos os dispositivos. GitHub Pages e celulares podem
          guardar HTML/JS em cache; os módulos abaixo usam esta mesma revisão. -->
-    <meta name="vale-corvo-version" content="2026-11-29.3">
+    <meta name="vale-corvo-version" content="2026-11-29.4">
     <meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
     <script>
     (function () {
       'use strict';
-      const localVersion = "2026-11-29.3";
+      const localVersion = "2026-11-29.4";
       let notifiedVersion = '';
       function updateUrl(nextVersion) {
         const url = new URL(window.location.href);
@@ -391,7 +391,7 @@ body.firebase-player #btn-mode-bossroom, body.firebase-player #btn-move-boss-roo
             </div>
 
             <!-- Floating Token Tray for Quick Placement -->
-            <div id="token-tray" class="absolute bottom-4 right-4 bg-gothic-900/95 border border-gothic-700 p-3 rounded-xl shadow-2xl backdrop-blur-md z-20 flex flex-col space-y-2">
+            <div id="token-tray" style="max-height:calc(100dvh - 2rem);overflow-y:auto;overscroll-behavior:contain" class="absolute bottom-4 right-4 bg-gothic-900/95 border border-gothic-700 p-3 rounded-xl shadow-2xl backdrop-blur-md z-20 flex flex-col space-y-2">
                 <div class="text-xs font-gothic font-bold text-corvo-gold border-b border-gothic-700 pb-1 flex justify-between items-center">
                     <span>Tokens Disponíveis</span>
                     <span class="text-[10px] text-gray-400">Arraste ou Clique</span>
@@ -415,7 +415,7 @@ body.firebase-player #btn-mode-bossroom, body.firebase-player #btn-move-boss-roo
                     <div role="button" tabindex="0" draggable="true" ondragstart="selectTokenType(event, 'enemy', 'Rainha', '#f8fafc', '♛')" onclick="spawnTokenAtCenter('enemy', 'Rainha', '#f8fafc', '♛')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" class="w-10 h-10 rounded-full bg-slate-100 border-2 border-slate-500 flex items-center justify-center cursor-pointer hover:scale-105 transition shadow" title="Token de xadrez: Rainha"><i class="fa-solid fa-chess-queen text-slate-800 text-lg"></i></div>
                     <div role="button" tabindex="0" draggable="true" ondragstart="selectTokenType(event, 'enemy', 'Peão', '#e5e7eb', '♟')" onclick="spawnTokenAtCenter('enemy', 'Peão', '#e5e7eb', '♟')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" class="w-10 h-10 rounded-full bg-slate-100 border-2 border-slate-500 flex items-center justify-center cursor-pointer hover:scale-105 transition shadow" title="Token de xadrez: Peão"><i class="fa-solid fa-chess-pawn text-slate-800 text-lg"></i></div>
                     <div role="button" tabindex="0" draggable="true" ondragstart="selectTokenType(event, 'enemy', 'Cavalo', '#e5e7eb', '♞')" onclick="spawnTokenAtCenter('enemy', 'Cavalo', '#e5e7eb', '♞')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" class="w-10 h-10 rounded-full bg-slate-100 border-2 border-slate-500 flex items-center justify-center cursor-pointer hover:scale-105 transition shadow" title="Token de xadrez: Cavalo"><i class="fa-solid fa-chess-knight text-slate-800 text-lg"></i></div>
-                    <div role="button" tabindex="0" draggable="true" ondragstart="selectTokenType(event, 'enemy', 'Bispo', '#e5e7eb', '♝')" onclick="spawnTokenAtCenter('enemy', 'Bispo', '#e5e7eb', '♝')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" class="w-10 h-10 rounded-full bg-slate-100 border-2 border-slate-500 flex items-center justify-center cursor-pointer hover:scale-105 transition shadow" title="Token de xadrez: Bispo"><i class="fa-solid fa-chess-bishop text-slate-800 text-lg"></i></div>
+                    <div role="button" tabindex="0" draggable="true" ondragstart="selectTokenType(event, 'enemy', 'Bispo', '#e5e7eb', '♝')" onclick="spawnTokenAtCenter('enemy', 'Bispo', '#e5e7eb', '♝')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" class="w-10 h-10 rounded-full bg-slate-100 border-2 border-slate-500 flex items-center justify-center cursor-pointer hover:scale-105 transition shadow" title="Token de xadrez: Bispo" aria-label="Adicionar token Bispo"><span class="text-slate-800 text-2xl font-bold leading-none" aria-hidden="true">♝</span></div>
                     <div role="button" tabindex="0" draggable="true" ondragstart="selectTokenType(event, 'enemy', 'Torre', '#e5e7eb', '♜')" onclick="spawnTokenAtCenter('enemy', 'Torre', '#e5e7eb', '♜')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" class="w-10 h-10 rounded-full bg-slate-100 border-2 border-slate-500 flex items-center justify-center cursor-pointer hover:scale-105 transition shadow" title="Token de xadrez: Torre"><i class="fa-solid fa-chess-rook text-slate-800 text-lg"></i></div>
                     <div role="button" tabindex="0" draggable="true" ondragstart="selectTokenType(event, 'enemy', 'Rei', '#f8fafc', '♚')" onclick="spawnTokenAtCenter('enemy', 'Rei', '#f8fafc', '♚')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" class="w-10 h-10 rounded-full bg-slate-100 border-2 border-slate-500 flex items-center justify-center cursor-pointer hover:scale-105 transition shadow" title="Token de xadrez: Rei"><i class="fa-solid fa-chess-king text-slate-800 text-lg"></i></div>
                     <div draggable="true" ondragstart="selectTokenType(event, 'boss', 'Barão Roderick', '#b91c1c')" onclick="spawnTokenAtCenter('boss', 'Barão Roderick', '#b91c1c')" class="w-10 h-10 rounded-full bg-blood-900 border-2 border-corvo-gold flex items-center justify-center cursor-pointer hover:scale-105 transition shadow" title="Chefe: Barão Roderick">
@@ -2393,8 +2393,8 @@ body.firebase-player #btn-mode-bossroom, body.firebase-player #btn-move-boss-roo
         };
     </script>
 
-    <script type="module" src="./firebase-auth.js?v=2026-11-29.3"></script>
-    <script type="module" src="./firebase-sync.js?v=2026-11-29.3"></script>
+    <script type="module" src="./firebase-auth.js?v=2026-11-29.4"></script>
+    <script type="module" src="./firebase-sync.js?v=2026-11-29.4"></script>
 
 </body>
 </html>
