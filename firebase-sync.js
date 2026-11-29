@@ -1,4 +1,4 @@
-import { auth, db } from "./firebase-config.js?v=2026-11-29.1";
+import { auth, db } from "./firebase-config.js?v=2026-11-29.2";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import {
   ref, get, set, update, onValue, onDisconnect, serverTimestamp
