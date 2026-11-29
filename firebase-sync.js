@@ -406,6 +406,8 @@ async function performPartyTravel(mode, fromMode = null) {
       };
     }
     updates["sessions/main/mapMode"] = mode;
+    updates["sessions/main/lastPartyTravelOrigin"] = mode === "overworld"
+      ? (current?.mapMode || fromMode || "dungeon") : mode;
     updates["sessions/main/updatedAt"] = serverTimestamp();
     updates["sessions/main/updatedBy"] = activeUser.uid;
     await update(ref(db), updates);
